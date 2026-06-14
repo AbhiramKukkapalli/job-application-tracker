@@ -1,0 +1,23 @@
+# ── Core pipeline ─────────────────────────────────────────────────────────
+streamlit>=1.58.0
+openai>=1.0.0
+requests>=2.31.0
+python-dotenv>=1.0.0
+PyYAML>=6.0
+
+# ── Email ──────────────────────────────────────────────────────────────────
+secure-smtplib>=0.1.1
+
+# ── PDF / LaTeX ────────────────────────────────────────────────────────────
+# pdflatex is installed system-wide (see Dockerfile)
+# PyPDF2 for optional PDF reading
+PyPDF2>=3.0.0
+
+# ── Data / analytics ──────────────────────────────────────────────────────
+pandas>=2.0.0
+
+# ── Job-board APIs ────────────────────────────────────────────────────────
+google-search-results>=2.4.2   # SerpApi
+
+# ── Scheduling ────────────────────────────────────────────────────────────
+schedule>=1.2.0

@@ -1,0 +1,74 @@
+# ── Python ────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+*.spec
+
+# ── Virtual environment ───────────────────────────────────────────────────
+venv/
+.venv/
+env/
+.env
+
+# ── Secrets / credentials ─────────────────────────────────────────────────
+.env
+.env.*
+secrets.yml
+secrets.yaml
+*.secret
+
+# ── Database ──────────────────────────────────────────────────────────────
+database/tracker.db
+database/*.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
+
+# ── Generated outputs ─────────────────────────────────────────────────────
+tailored_resumes/
+logs/
+
+# ── Streamlit ─────────────────────────────────────────────────────────────
+.streamlit/secrets.toml
+
+# ── IDE / OS ──────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── System / home-dir noise ───────────────────────────────────────────────
+.cache/
+.local/
+.config/
+.mozilla/
+.npm/
+.nvm/
+.ssh/
+.gnupg/
+.bash_history
+.bash_logout
+.bashrc
+.profile
+.wget-hsts
+.gitconfig
+.lesshst
+.cline/
+.streamlit/machine_id_v4
+
+# ── LaTeX build artifacts ─────────────────────────────────────────────────
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk

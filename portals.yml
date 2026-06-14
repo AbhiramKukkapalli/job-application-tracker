@@ -1,0 +1,207 @@
+# portals.yml
+# ============
+# Target companies for App2 — SRE / L2 Production Support / DevOps roles
+# known H1B transfer sponsors. No defense/clearance companies.
+#
+# ATS types: greenhouse, lever, ashby, serpapi
+# max_age_days: skip jobs posted more than this many days ago
+
+settings:
+  max_age_days: 30
+
+companies:
+  # ── FAANG / MAANG / Big Tech ──────────────────────────────────────────────
+  - name: "Apple"
+    type: serpapi
+    token: "Apple SRE site reliability engineer"
+
+  - name: "Amazon"
+    type: serpapi
+    token: "Amazon SRE production support engineer"
+
+  - name: "Google"
+    type: serpapi
+    token: "Google SRE site reliability engineer"
+
+  - name: "Meta"
+    type: serpapi
+    token: "Meta production engineer SRE"
+
+  - name: "Netflix"
+    type: lever
+    token: netflix
+
+  - name: "Microsoft"
+    type: serpapi
+    token: "Microsoft SRE production support"
+
+  - name: "Nvidia"
+    type: serpapi
+    token: "Nvidia infrastructure engineer SRE"
+
+  - name: "Uber"
+    type: greenhouse
+    token: uber
+
+  - name: "Airbnb"
+    type: greenhouse
+    token: airbnb
+
+  - name: "Lyft"
+    type: lever
+    token: lyft
+
+  - name: "Stripe"
+    type: greenhouse
+    token: stripe
+
+  - name: "Salesforce"
+    type: serpapi
+    token: "Salesforce SRE production support"
+
+  - name: "Adobe"
+    type: serpapi
+    token: "Adobe SRE site reliability"
+
+  - name: "ServiceNow"
+    type: serpapi
+    token: "ServiceNow SRE platform engineer"
+
+  - name: "VMware"
+    type: serpapi
+    token: "VMware SRE infrastructure engineer"
+
+  # ── Observability / Reliability Vendors ───────────────────────────────────
+  - name: "Datadog"
+    type: greenhouse
+    token: datadog
+
+  - name: "PagerDuty"
+    type: greenhouse
+    token: pagerduty
+
+  - name: "Splunk"
+    type: greenhouse
+    token: splunk
+
+  - name: "New Relic"
+    type: greenhouse
+    token: newrelic
+
+  - name: "Cloudflare"
+    type: greenhouse
+    token: cloudflare
+
+  - name: "Dynatrace"
+    type: serpapi
+    token: "Dynatrace SRE engineer"
+
+  # ── Financial Services (Java + SRE, H1B sponsors) ─────────────────────────
+  - name: "Capital One"
+    type: greenhouse
+    token: capitalone
+
+  - name: "JPMorgan Chase"
+    type: serpapi
+    token: "JPMorgan Chase SRE production support"
+
+  - name: "Goldman Sachs"
+    type: serpapi
+    token: "Goldman Sachs SRE engineer"
+
+  - name: "American Express"
+    type: serpapi
+    token: "American Express SRE platform engineer"
+
+  - name: "Fiserv"
+    type: serpapi
+    token: "Fiserv SRE production engineer"
+
+  - name: "FIS Global"
+    type: serpapi
+    token: "FIS Global SRE Java engineer"
+
+  - name: "TIAA"
+    type: serpapi
+    token: "TIAA SRE platform engineer"
+
+  - name: "Ally Financial"
+    type: serpapi
+    token: "Ally Financial SRE production support"
+
+  # ── Healthcare IT (large production envs, H1B sponsors) ───────────────────
+  - name: "Optum"
+    type: serpapi
+    token: "Optum SRE production support Java"
+
+  - name: "Centene"
+    type: serpapi
+    token: "Centene SRE platform engineer"
+
+  - name: "Humana"
+    type: serpapi
+    token: "Humana SRE production engineer"
+
+  - name: "Cotiviti"
+    type: serpapi
+    token: "Cotiviti SRE engineer"
+
+  # ── Enterprise IT / Consulting (Java L2/SRE, high H1B volume) ─────────────
+  - name: "Cognizant"
+    type: serpapi
+    token: "Cognizant SRE L2 production support Java"
+
+  - name: "Infosys"
+    type: serpapi
+    token: "Infosys SRE production support Java"
+
+  - name: "Wipro"
+    type: serpapi
+    token: "Wipro SRE Java engineer"
+
+  - name: "HCL Technologies"
+    type: serpapi
+    token: "HCL Technologies SRE Java"
+
+  - name: "IBM"
+    type: serpapi
+    token: "IBM SRE Java production support"
+
+  - name: "DXC Technology"
+    type: serpapi
+    token: "DXC Technology SRE Java engineer"
+
+  # ── Telecom / Media (large SRE infrastructure) ────────────────────────────
+  - name: "Comcast"
+    type: serpapi
+    token: "Comcast SRE platform engineer"
+
+  - name: "AT&T"
+    type: serpapi
+    token: "AT&T SRE production support"
+
+  - name: "T-Mobile"
+    type: serpapi
+    token: "T-Mobile SRE platform engineer"
+
+  # ── Insurance (large Java backends) ──────────────────────────────────────
+  - name: "Progressive Insurance"
+    type: serpapi
+    token: "Progressive Insurance SRE Java"
+
+  - name: "Allstate"
+    type: serpapi
+    token: "Allstate SRE production engineer"
+
+  # ── Retail / E-commerce tech ──────────────────────────────────────────────
+  - name: "Target"
+    type: serpapi
+    token: "Target SRE infrastructure engineer"
+
+  - name: "Walmart Global Tech"
+    type: greenhouse
+    token: walmart
+
+  - name: "Home Depot"
+    type: serpapi
+    token: "Home Depot SRE platform engineer"

@@ -1,0 +1,73 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Job Application Tracker — Docker Compose
+#
+# Usage (TrueNAS / any Docker host):
+#   1. cp .env.example .env   and fill in your secrets
+#   2. docker compose up -d
+#   3. Open http://<host-ip>:8501
+#
+# Persistent data (DB, PDFs, logs) lives in named volumes so it survives
+# container rebuilds.  Mount the named volumes to a TrueNAS dataset:
+#   Set TRUENAS_DATA_PATH in .env  →  ./override/volumes.yml (optional)
+# ─────────────────────────────────────────────────────────────────────────────
+version: "3.9"
+
+services:
+  job-tracker:
+    build: .
+    image: job-tracker:latest
+    container_name: job-tracker
+    restart: unless-stopped
+
+    # ── Port ────────────────────────────────────────────────────────────────
+    ports:
+      - "${DASHBOARD_PORT:-8501}:8501"
+
+    # ── Secrets via environment variables ───────────────────────────────────
+    environment:
+      # DeepSeek / OpenAI-compatible API
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - DEEPSEEK_BASE_URL=${DEEPSEEK_BASE_URL:-https://api.deepseek.com/v1}
+      - DEEPSEEK_MODEL=${DEEPSEEK_MODEL:-deepseek-chat}
+
+      # SerpApi (App1 job-board scraping)
+      - SERPAPI_KEY=${SERPAPI_KEY}
+
+      # Email (SMTP outbound)
+      - SMTP_HOST=${SMTP_HOST:-smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASS=${SMTP_PASS}
+      - EMAIL_FROM=${EMAIL_FROM}
+      - EMAIL_TO=${EMAIL_TO}
+
+      # IMAP (mail listener / reply detection)
+      - IMAP_HOST=${IMAP_HOST:-imap.gmail.com}
+      - IMAP_USER=${IMAP_USER}
+      - IMAP_PASS=${IMAP_PASS}
+
+      # Misc
+      - TZ=${TZ:-America/New_York}
+
+    # ── Persistent volumes ───────────────────────────────────────────────
+    volumes:
+      - tracker-db:/app/database
+      - tracker-pdfs:/app/tailored_resumes
+      - tracker-logs:/app/logs
+
+    # ── Health check ────────────────────────────────────────────────────────
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+# ── Named volumes ─────────────────────────────────────────────────────────────
+volumes:
+  tracker-db:
+    driver: local
+  tracker-pdfs:
+    driver: local
+  tracker-logs:
+    driver: local

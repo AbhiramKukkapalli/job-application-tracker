@@ -1,0 +1,179 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{multicol}
+\setlength{\multicolsep}{-3.0pt}
+\setlength{\columnsep}{-1pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.6in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1.19in}
+\addtolength{\topmargin}{-.7in}
+\addtolength{\textheight}{1.4in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large\bfseries
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{{#1 \vspace{-2pt}}}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{1.001\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & {\small #2}\\
+    \end{tabular*}\vspace{-5pt}
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & {\small #2} \\
+      \textit{\small#3} & {\small #4} \\
+    \end{tabular*}\vspace{-5pt}
+}
+
+\renewcommand\labelitemi{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.0in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+\begin{document}
+
+\begin{center}
+    {\Huge \scshape Abhiram Kukkapalli} \\ \vspace{2pt}
+    Gainesville, Florida \\ \vspace{2pt}
+    \small +1-703-609-9429 ~|~
+    \href{mailto:kukkapalliabhiram1@gmail.com}{\underline{kukkapalliabhiram1@gmail.com}} ~|~
+    \href{https://www.linkedin.com/in/akukkapa/}{\underline{linkedin.com/in/akukkapa}} ~|~
+    \href{https://github.com/AbhiramKukkapalli}{\underline{github.com/AbhiramKukkapalli}}
+\end{center}
+
+\vspace{-10pt}
+
+%-----------SUMMARY-----------
+\section{PROFESSIONAL SUMMARY}
+\small{PLACEHOLDER_PROFESSIONAL_SUMMARY}
+\vspace{-8pt}
+
+%-----------SKILLS-----------
+\section{TECHNICAL SKILLS}
+ \begin{itemize}[leftmargin=0.0in, label={}]
+    \small{\item{
+     \textbf{Languages:} PLACEHOLDER_SKILLS_LANGUAGES \\
+     \textbf{SRE \& Cloud:} PLACEHOLDER_SKILLS_SRE \\
+     \textbf{Observability:} PLACEHOLDER_SKILLS_OBS \\
+     \textbf{Development:} PLACEHOLDER_SKILLS_DEV \\
+     \textbf{Data, Database \& Visualization:} PLACEHOLDER_SKILLS_DATA
+    }}
+ \end{itemize}
+ \vspace{-20pt}
+
+%-----------EXPERIENCE-----------
+\section{PROFESSIONAL EXPERIENCE}
+\vspace{-4pt}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Centene Corporation}{Remote}
+      {Site Reliability Engineer (SDE II)}{Aug 2024 -- Present}
+      \resumeItemListStart
+PLACEHOLDER_CENTENE_BULLETS
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Zafin (HDFC Client)}{Bangalore, India}
+      {Software Engineer}{May 2020 -- June 2022}
+      \resumeItemListStart
+PLACEHOLDER_ZAFIN_BULLETS
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+\vspace{-15pt}
+
+%-----------PROJECTS-----------
+\section{KEY PROJECTS}
+    \vspace{-4pt}
+    \resumeSubHeadingListStart
+
+      \resumeProjectHeading
+          {\textbf{Enterprise Home Lab \& Network Infrastructure} $|$ \emph{Linux, Docker, TrueNAS}}{}
+          \resumeItemListStart
+            \resumeItem{\textbf{Infrastructure as Code:} Deployed a high-availability Linux server using TrueNAS and Docker, managing Kubernetes clusters for self-hosted microservices.}
+            \resumeItem{\textbf{Networking:} Configured DNS, Load Balancers, and TLS/SSL termination to secure internal REST APIs and web services.}
+          \resumeItemListEnd
+          \vspace{-15pt}
+
+      \resumeProjectHeading
+          {\textbf{Automated Farm Management System} $|$ \emph{Python, Django, PostgreSQL}}{}
+          \resumeItemListStart
+           \resumeItem{\textbf{Full Stack Development:} Built a resource management platform using Python (Django) and PostgreSQL to track inventory metrics.}
+           \resumeItem{\textbf{Data Engineering:} Implemented automated data pipelines to ingest sensor data and visualize trends, utilizing REST APIs for frontend-backend communication.}
+          \resumeItemListEnd
+          \vspace{-15pt}
+
+      \resumeProjectHeading
+          {\textbf{Cron Guard (GenAI Hackathon Winner -- Global Top 0.1\%)} $|$ \emph{AI, Python}}{}
+          \resumeItemListStart
+           \resumeItem{\textbf{AI Observability:} Developed a Python-based monitoring tool using LLMs to analyze logs and detect anomaly patterns in cron jobs, reducing alert fatigue for SRE teams.}
+          \resumeItemListEnd
+
+    \resumeSubHeadingListEnd
+\vspace{-8pt}
+
+%-----------EDUCATION-----------
+\section{EDUCATION}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Indiana University Bloomington}{Bloomington, IN}
+      {Master of Science in Computer Science}{May 2024}
+      \resumeItemListStart
+        \resumeItem{\textbf{Teaching Assistant (Associate Instructor):} Mentored 50+ students in C programming and Software Engineering concepts. Conducted code reviews and taught debugging strategies for distributed applications.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Presidency University}{Bangalore, India}
+      {Bachelor of Engineering in Computer Science}{May 2021}
+  \resumeSubHeadingListEnd
+\vspace{-12pt}
+
+%-----------CERTIFICATIONS-----------
+\section{CERTIFICATIONS}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {AWS Certified Developer -- Associate}{Oct 2023}
+      {}{}
+      \vspace{-15pt}
+    \resumeSubheading
+      {MongoDB Certified Developer Associate}{Apr 2024}
+      {}{}
+      \vspace{-15pt}
+  \resumeSubHeadingListEnd
+
+\end{document}
