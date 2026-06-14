@@ -179,7 +179,7 @@ with tab1:
                 "Posted":  j.get("posted_date") or "—",
                 "Source":  j.get("source_app") or "—",
             })
-        st.dataframe(rows, use_container_width=True, hide_index=True,
+        st.dataframe(rows, width="stretch", hide_index=True,
                      column_config={"": st.column_config.TextColumn("", width=30)})
         st.caption("👆 Select a job in **🔍 Job Details** to view, edit, or download its PDF.")
 
