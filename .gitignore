@@ -19,6 +19,7 @@ env/
 # ── Secrets / credentials ─────────────────────────────────────────────────
 .env
 .env.*
+!.env.example
 secrets.yml
 secrets.yaml
 *.secret
