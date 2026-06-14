@@ -85,6 +85,71 @@ def _find_pdf(company, job_id):
         if matches: return matches[0]
     return None
 
+# ── Settings helpers (stored in knowledge_base as __KEY__ entries) ─────────
+def _get_setting(key: str) -> str:
+    rows = query("SELECT human_answer FROM knowledge_base WHERE question_signature=?", (f"__{key}__",))
+    return rows[0]["human_answer"] if rows else ""
+
+def _save_setting(key: str, value: str):
+    sig = f"__{key}__"
+    if query("SELECT rowid FROM knowledge_base WHERE question_signature=?", (sig,)):
+        write("UPDATE knowledge_base SET human_answer=? WHERE question_signature=?", (value, sig))
+    else:
+        write("INSERT INTO knowledge_base (question_signature, human_answer) VALUES (?,?)", (sig, value))
+
+# ── LinkedIn outreach runner ──────────────────────────────────────────────
+def _run_linkedin_invites(company: str, role: str, note: str,
+                          max_inv: int, li_at: str, jsessionid: str):
+    """Run linkedin_connect.py as a subprocess with live log streaming."""
+    from datetime import datetime as _dt
+    LOGS_DIR.mkdir(parents=True, exist_ok=True)
+    safe_co  = re.sub(r"[^\w]", "_", company)
+    log_file = LOGS_DIR / f"linkedin_{safe_co}_{_dt.now().strftime('%Y%m%d_%H%M%S')}.log"
+
+    cmd = [
+        sys.executable,
+        str(BASE_DIR / "linkedin" / "linkedin_connect.py"),
+        "--company",     company,
+        "--role",        role,
+        "--note",        note,
+        "--max-invites", str(max_inv),
+        "--li-at",       li_at,
+        "--jsessionid",  jsessionid,
+    ]
+
+    st.info(f"▶ Connecting with recruiters at **{company}** …  📁 `logs/{log_file.name}`")
+    log_box = st.empty()
+    lines   = []
+
+    try:
+        proc = subprocess.Popen(
+            cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            text=True, bufsize=1, cwd=str(BASE_DIR),
+        )
+        with open(log_file, "w") as lf:
+            lf.write(f"=== LinkedIn: {company} / {role}  at  {_dt.now()} ===\n")
+            for raw in proc.stdout:
+                line = raw.rstrip()
+                lines.append(line); lf.write(line + "\n"); lf.flush()
+                log_box.code("\n".join(lines[-20:]), language=None)
+            proc.wait(timeout=300)
+            lf.write(f"\n=== finished rc={proc.returncode} ===\n")
+
+        if proc.returncode == 0:
+            st.success(f"✅ LinkedIn outreach for **{company}** complete!")
+        elif proc.returncode == 1:
+            st.error("❌ LinkedIn session expired — please update your **li_at** cookie.")
+        else:
+            st.error(f"❌ Script exited with code {proc.returncode}. Check the log.")
+
+        with st.expander("📋 Full log"):
+            st.code("\n".join(lines) or "(no output)", language=None)
+
+    except subprocess.TimeoutExpired:
+        proc.kill(); st.error("⏱ Timed out after 300 s.")
+    except Exception as exc:
+        st.error(f"Error launching automation: {exc}")
+
 # ── Page config ─────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="Job Tracker",
@@ -105,9 +170,9 @@ div[data-testid="stMetricValue"] { font-size: 1.4rem; font-weight: 700; }
 
 st.title("💼 Job Application Tracker")
 
-tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "🏠 Overview", "🔍 Job Details", "🤖 Pipelines",
-    "🗄 Knowledge Base", "📊 Analytics", "📅 Follow-ups", "🔗 LinkedIn Outreach",
+    "🗄 Knowledge Base", "📊 Analytics", "📅 Follow-ups",
 ])
 
 
@@ -291,6 +356,108 @@ with tab2:
                 st.markdown(comp)
             else:
                 st.info("No comp research yet — run Tailor first.")
+
+        # ── LinkedIn Outreach (automated, per-job) ─────────────────────────
+        st.markdown("---")
+        with st.expander(f"🔗 LinkedIn Outreach — Connect with Recruiters at {company}"):
+            st.caption(
+                "Sends personalised LinkedIn connection requests to recruiters at this company "
+                "using headless browser automation — no copy/paste required."
+            )
+
+            # Load stored cookies
+            stored_li_at      = _get_setting("LINKEDIN_LI_AT")
+            stored_jsessionid = _get_setting("LINKEDIN_JSESSIONID")
+
+            with st.expander(
+                "🔑 Session Cookies — one-time setup",
+                expanded=not stored_li_at,
+            ):
+                st.markdown("""
+**Get your cookies once, use forever:**
+1. Log in to [linkedin.com](https://www.linkedin.com) in Chrome/Firefox
+2. Press **F12** → **Application** tab → **Cookies** → `https://www.linkedin.com`
+3. Copy the value of **`li_at`** (long string starting with `AQ…`)
+4. Optionally copy **`JSESSIONID`** too
+5. Paste below and click **Save** — cookies are stored locally in the DB, never uploaded.
+                """)
+                li_at_input = st.text_input(
+                    "li_at cookie", value=stored_li_at or "",
+                    type="password", key=f"li_at_{job_id}",
+                    placeholder="AQEDAQq…",
+                )
+                jsid_input = st.text_input(
+                    "JSESSIONID (optional)", value=stored_jsessionid or "",
+                    key=f"jsid_{job_id}", placeholder="ajax:12345…",
+                )
+                if st.button("💾 Save cookies (shared across all jobs)", key=f"save_ln_{job_id}"):
+                    if li_at_input:
+                        _save_setting("LINKEDIN_LI_AT",      li_at_input)
+                        _save_setting("LINKEDIN_JSESSIONID", jsid_input)
+                        st.success("✅ Cookies saved — ready to use for all jobs.")
+                        st.rerun()
+                    else:
+                        st.warning("li_at is required.")
+
+            # Pre-fill note with this job's company + role
+            role_clean   = (title or "Software Engineer")[:60]
+            default_note = (
+                f"Hi {{{{name}}}}, I recently applied for the {role_clean} position "
+                f"at {company} and would love to connect. "
+                f"I'm passionate about building reliable, scalable systems. "
+                f"Looking forward to connecting!"
+            )[:300]
+
+            ln_note = st.text_area(
+                "Personal message  (`{{name}}` = recipient's first name, max 300 chars)",
+                value=default_note, height=110, key=f"ln_note_{job_id}",
+            )
+            note_len = len(ln_note)
+            note_ok  = note_len <= 300
+            st.caption(
+                f"{note_len}/300 characters  "
+                + ("✅" if note_ok else "❌ TOO LONG — trim before sending")
+            )
+
+            ln_max = st.slider(
+                "Max invites", 5, 25, 15, key=f"ln_max_{job_id}",
+                help="LinkedIn allows ~100 invites/week total. Keep ≤ 20 per session.",
+            )
+
+            ln_search = (
+                "https://www.linkedin.com/search/results/people/"
+                f"?keywords={company.replace(' ', '%20')}+recruiter+engineering"
+                "&network=%5B%22F%22%2C%22S%22%5D"
+            )
+            st.caption(
+                f"Will search LinkedIn for **recruiters / hiring managers at {company}** "
+                "(2nd-degree connections)."
+            )
+
+            li_at_final = li_at_input or stored_li_at
+            jsid_final  = jsid_input  or stored_jsessionid
+
+            if not li_at_final:
+                st.warning(
+                    "⚠️ Expand **🔑 Session Cookies** above and add your `li_at` cookie "
+                    "to enable automation."
+                )
+            elif not note_ok:
+                st.warning("⚠️ Shorten the note to ≤ 300 characters before sending.")
+            else:
+                col_run, col_ln = st.columns([3, 1])
+                with col_run:
+                    if st.button(
+                        f"▶ Send {ln_max} LinkedIn Invites to {company} Recruiters",
+                        key=f"ln_run_{job_id}", type="primary", width="stretch",
+                    ):
+                        _run_linkedin_invites(
+                            company, role_clean,
+                            ln_note, ln_max,
+                            li_at_final, jsid_final or "",
+                        )
+                with col_ln:
+                    st.link_button("🔎 Preview on LinkedIn", ln_search)
 
         st.markdown("---")
         with st.expander("⚠️ Danger zone"):
@@ -591,180 +758,3 @@ with tab6:
                         st.success("Logged!"); st.rerun()
 
 
-# ============================================================================
-# Tab 7 — LinkedIn Outreach
-# ============================================================================
-_LN_JS_PATH = BASE_DIR / "linkedin" / "autoconnect.js"
-
-def _build_script(company: str, role: str, note_tpl: str,
-                  max_req: int, add_note: bool,
-                  scroll_delay: int, action_delay: int, next_delay: int) -> str:
-    """Read the base JS and substitute company/role/config values."""
-    try:
-        base = _LN_JS_PATH.read_text()
-    except FileNotFoundError:
-        return "// autoconnect.js not found – check linkedin/autoconnect.js"
-
-    note = note_tpl.replace("__COMPANY__", company).replace("__ROLE__", role)
-    # patch config values
-    import re as _re
-    base = _re.sub(r"maxRequests:\s*-?\d+",    f"maxRequests: {max_req}",     base)
-    base = _re.sub(r"addNote:\s*(true|false)",  f"addNote: {'true' if add_note else 'false'}", base)
-    base = _re.sub(r"scrollDelay:\s*\d+",       f"scrollDelay: {scroll_delay}", base)
-    base = _re.sub(r"actionDelay:\s*\d+",       f"actionDelay: {action_delay}", base)
-    base = _re.sub(r"nextPageDelay:\s*\d+",     f"nextPageDelay: {next_delay}", base)
-    # replace note string
-    base = _re.sub(
-        r'note:\s*"[^"]*"',
-        f'note: "{note}"',
-        base,
-    )
-    return base
-
-with tab7:
-    c_t7, c_r7 = st.columns([10, 1])
-    with c_t7:
-        st.subheader("🔗 LinkedIn Outreach")
-    with c_r7:
-        if st.button("🔄", key="ref7", help="Refresh"):
-            st.rerun()
-
-    st.caption(
-        "Generate a personalised LinkedIn auto-connect script for each company "
-        "you've applied to. Paste the script into your browser DevTools console "
-        "while on a LinkedIn People Search page."
-    )
-
-    # ── Global config ──────────────────────────────────────────────────────
-    with st.expander("⚙️ Script Configuration", expanded=True):
-        cfg1, cfg2, cfg3 = st.columns(3)
-        with cfg1:
-            max_requests = st.number_input(
-                "Max invites per run", min_value=1, max_value=50, value=15,
-                help="LinkedIn allows ~100/week. Keep ≤20 per session.", key="ln_max"
-            )
-            add_note_flag = st.checkbox("Include personalised note", value=True, key="ln_addnote")
-        with cfg2:
-            scroll_delay_ms = st.slider("Scroll delay (ms)", 1000, 6000, 3000, 500, key="ln_scroll")
-            action_delay_ms = st.slider("Action delay (ms)", 2000, 8000, 5000, 500, key="ln_action")
-        with cfg3:
-            next_delay_ms   = st.slider("Next page delay (ms)", 2000, 8000, 5000, 500, key="ln_next")
-            st.caption("⚠️ Faster = higher risk of LinkedIn rate-limiting. Keep delays ≥ 3 s.")
-
-        note_template = st.text_area(
-            "Note template  (`{{name}}` = recipient first name, `__COMPANY__` = company, `__ROLE__` = job title)",
-            value=(
-                "Hi {{name}}, I recently applied for the __ROLE__ position at __COMPANY__ "
-                "and would love to connect. I have a strong background in SRE, DevOps, and "
-                "cloud infrastructure. Looking forward to connecting!"
-            ),
-            height=100,
-            key="ln_note",
-        )
-        if len(note_template) > 300:
-            st.warning(f"⚠️ LinkedIn note limit is 300 characters. Current: {len(note_template)}")
-
-    st.markdown("---")
-
-    # ── Per-company script generator ───────────────────────────────────────
-    st.markdown("#### 📋 Applied Companies — Generate Connect Scripts")
-    st.caption(
-        "Jobs with status EMAILED / APPLIED / ASSESSMENT_SENT / INTERVIEW_SCHEDULED. "
-        "Click a company to generate its personalised recruiter script."
-    )
-
-    active_statuses = ("EMAILED", "APPLIED", "ASSESSMENT_SENT", "INTERVIEW_SCHEDULED")
-    active_jobs = query(
-        f"SELECT company_name, title, job_url, status FROM jobs "
-        f"WHERE status IN ({','.join('?'*len(active_statuses))}) "
-        f"ORDER BY rowid DESC",
-        active_statuses,
-    )
-
-    if not active_jobs:
-        st.info("No active applications yet — run the pipelines and tailor some resumes first.")
-    else:
-        # de-duplicate by company
-        seen = set()
-        unique_companies = []
-        for j in active_jobs:
-            c = j["company_name"]
-            if c not in seen:
-                seen.add(c)
-                unique_companies.append(j)
-
-        st.caption(f"**{len(unique_companies)}** unique companies · {len(active_jobs)} total active applications")
-
-        for idx, job in enumerate(unique_companies):
-            company  = job["company_name"]
-            role     = job["title"] or "Software Engineer"
-            status   = job["status"]
-            color    = STATUS_COLOR.get(status, "#888")
-            ln_search = (
-                "https://www.linkedin.com/search/results/people/"
-                f"?keywords={company.replace(' ', '%20')}+recruiter+engineering"
-                f"&network=%5B%22F%22%2C%22S%22%5D"
-            )
-
-            with st.expander(
-                f"{STATUS_EMOJI.get(status,'•')} **{company}** — {role[:50]}  "
-                f"[{status}]",
-                expanded=(idx == 0),
-            ):
-                col_a, col_b = st.columns([1, 1])
-                with col_a:
-                    st.markdown("**Step 1 — Open recruiter search on LinkedIn:**")
-                    st.link_button("🔎 Search Recruiters on LinkedIn", ln_search)
-                    st.caption(
-                        "Tip: filter by 2nd-degree connections and titles like "
-                        "*Recruiter*, *Talent Acquisition*, *Engineering Manager*."
-                    )
-                with col_b:
-                    st.markdown("**Step 2 — Copy script → paste into DevTools console:**")
-                    st.caption(
-                        "Chrome/Edge: F12 → Console tab → paste → Enter. "
-                        "The script will scroll, find Connect buttons, and send invites with your note."
-                    )
-
-                script = _build_script(
-                    company, role, note_template,
-                    max_requests, add_note_flag,
-                    scroll_delay_ms, action_delay_ms, next_delay_ms,
-                )
-                st.code(script, language="javascript")
-                # character count + preview of the personalised note
-                preview_note = note_template.replace("{{name}}", "Alex") \
-                    .replace("__COMPANY__", company).replace("__ROLE__", role)
-                with st.expander("👁 Note preview (as recipient sees it)"):
-                    st.info(preview_note)
-                    chars = len(preview_note)
-                    st.caption(f"{chars}/300 characters {'✅' if chars <= 300 else '❌ TOO LONG'}")
-
-    st.markdown("---")
-
-    # ── How to use ────────────────────────────────────────────────────────
-    with st.expander("📖 Full instructions"):
-        st.markdown("""
-**How to use the LinkedIn auto-connect script**
-
-1. **Open the LinkedIn recruiter search** using the button above.
-2. Filter results to **2nd-degree connections** and add title keywords:  
-   `Recruiter`, `Talent Acquisition`, `HR`, `Engineering Manager`
-3. Open **DevTools** → **Console** tab:
-   - Chrome/Edge: `F12` or `Ctrl+Shift+J`
-   - Firefox: `F12` → **Console**
-4. **Paste the entire generated script** and press `Enter`.
-5. The script will automatically:
-   - Scroll the page to load all results
-   - Find all visible `Connect` buttons
-   - Click each one, open the note dialog, paste your personalised message
-   - Move to the next page and repeat
-6. **Watch the console** for `INFO:` messages showing progress.
-
-**Safety tips:**
-- LinkedIn **free accounts**: ~100 invites/week hard limit
-- Keep **Max invites per run** at 15–20 per search session
-- Space sessions out — don't run multiple searches back-to-back
-- If LinkedIn shows a "Weekly invitation limit" warning, stop immediately
-- Use **2nd/3rd degree** filters to target warmer connections
-        """)
